@@ -42,7 +42,8 @@ export const connectDB = async () => {
   }
 
   if (process.env.NODE_ENV === 'production') {
-    throw new Error('MONGO_URI is required in production environment.');
+    console.warn('Notice: MONGO_URI is not yet configured in production environment.');
+    return null;
   }
 
   // Attempt local default 27017 first

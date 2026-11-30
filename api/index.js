@@ -5,32 +5,28 @@ import { User } from '../backend/src/models/User.js';
 
 let isInitialized = false;
 
-async function ensureDbInit() {
-  await connectDB();
-  if (!isInitialized) {
-    try {
-      const adminCount = await User.countDocuments({ role: 'admin' });
-      if (adminCount < 5) {
-        await bootstrapProductionAdmins();
-      }
-      isInitialized = true;
-    } catch (err) {
-      console.warn('Vercel serverless DB initialization notice:', err.message);
-    }
-  }
-}
-
-export default async function handler(req, res) {
-  // Normalize req.url to ensure /api prefix is present for Express routing
-  if (req.url && !req.url.startsWith('/api')) {
-    req.url = '/api' + req.url;
-  }
-
+// Middleware to ensure MongoDB Atlas connection on serverless requests
+app.use(async (req, res, next) => {
   try {
-    await ensureDbInit();
+    const uri = process.env.MONGO_URI;
+    if (uri && uri.trim() !== '') {
+      await connectDB();
+      if (!isInitialized) {
+        try {
+          const adminCount = await User.countDocuments({ role: 'admin' });
+          if (adminCount < 5) {
+            await bootstrapProductionAdmins();
+          }
+          isInitialized = true;
+        } catch (initErr) {
+          console.warn('Admin bootstrap check notice:', initErr.message);
+        }
+      }
+    }
   } catch (err) {
-    console.error('Vercel serverless DB connection error:', err.message);
+    console.warn('Serverless DB connection notice:', err.message);
   }
+  next();
+});
 
-  return app(req, res);
-}
+export default app;
