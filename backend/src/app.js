@@ -103,11 +103,22 @@ app.use('/api', limiter);
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 
-// Serve uploaded files statically
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+// Serve uploaded files statically if local directory exists
+try {
+  const uploadsPath = path.join(__dirname, '../uploads');
+  app.use('/uploads', express.static(uploadsPath));
+} catch (uploadErr) {
+  console.warn('Upload directory static serving skipped:', uploadErr.message);
+}
 
-// Swagger API Documentation UI
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+// Swagger API Documentation UI (guarded for serverless environments)
+try {
+  if (swaggerDocument) {
+    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+  }
+} catch (swaggerErr) {
+  console.warn('Swagger UI could not be mounted:', swaggerErr.message);
+}
 
 // Health check endpoint
 const getHealthStatus = (req, res) => {
