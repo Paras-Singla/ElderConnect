@@ -352,6 +352,44 @@ export function AppProvider({ children }) {
     };
   }, [showToast]);
 
+  // Serverless resilient polling fallback for emergency SOS & live alerts
+  useEffect(() => {
+    let isSubscribed = true;
+
+    const pollLiveAlerts = async () => {
+      try {
+        const sosRes = await sosService.getActiveAlerts();
+        if (sosRes?.success && Array.isArray(sosRes.data) && isSubscribed) {
+          const mapped = sosRes.data.map((s) => ({
+            id: s._id || s.incidentCode,
+            incidentCode: s.incidentCode,
+            seniorId: s.seniorId,
+            seniorName: s.seniorName,
+            age: s.age,
+            activityTitle: s.activityTitle,
+            groupName: s.groupName,
+            caretakerName: s.caretakerName,
+            location: s.location,
+            triggeredAt: s.triggeredAt,
+            status: s.status,
+            reason: s.medicalAlertNotes || s.reason || 'Emergency Assistance Requested',
+            emergencyContact: s.emergencyContact,
+            doctorDetails: s.doctorDetails,
+          }));
+          setSosAlerts(mapped);
+        }
+      } catch (err) {
+        // Silently preserve current alerts
+      }
+    };
+
+    const interval = setInterval(pollLiveAlerts, 15000);
+    return () => {
+      isSubscribed = false;
+      clearInterval(interval);
+    };
+  }, []);
+
   // Auth actions - Genuine database-driven authentication
   const login = async (identifier, password) => {
     try {

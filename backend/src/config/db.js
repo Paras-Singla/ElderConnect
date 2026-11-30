@@ -2,10 +2,19 @@ import mongoose from 'mongoose';
 import { ENV } from './env.js';
 
 let mongodInstance = null;
+let cachedPromise = null;
 
 export const connectDB = async () => {
   if (mongoose.connection.readyState >= 1) {
     return mongoose.connection;
+  }
+
+  if (cachedPromise) {
+    try {
+      return await cachedPromise;
+    } catch (e) {
+      cachedPromise = null;
+    }
   }
 
   const uri = process.env.MONGO_URI || ENV.MONGO_URI;
@@ -13,14 +22,15 @@ export const connectDB = async () => {
   if (uri && uri.trim() !== '') {
     try {
       console.log(`Connecting to MongoDB URI...`);
-      const conn = await mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 10000,
-        connectTimeoutMS: 10000,
-        socketTimeoutMS: 45000,
+      cachedPromise = mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 5000,
+        maxPoolSize: 10,
       });
+      const conn = await cachedPromise;
       console.log(`✓ MongoDB Connected Successfully: ${conn.connection.host} (DB: ${conn.connection.name})`);
       return conn;
     } catch (err) {
+      cachedPromise = null;
       const maskedUri = uri.replace(/\/\/[^@]+@/, '//***:***@');
       console.warn(`Direct MongoDB connection to ${maskedUri} failed: ${err.message}`);
       if (process.env.NODE_ENV === 'production') {

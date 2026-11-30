@@ -229,3 +229,20 @@ export const getAnalytics = async (req, res, next) => {
     next(error);
   }
 };
+
+// @desc    Seed operational dataset (Admins only)
+// @route   POST /api/admin/seed-data
+// @access  Private (Admin only)
+export const seedOperationalDataHandler = async (req, res, next) => {
+  try {
+    const { seedOperationalData } = await import('../seed/seedOperationalData.js');
+    const result = await seedOperationalData();
+    res.status(200).json({
+      success: true,
+      message: 'Operational dataset seeded successfully',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

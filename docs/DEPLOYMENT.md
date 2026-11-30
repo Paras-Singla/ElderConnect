@@ -1,182 +1,112 @@
-# ElderConnect – Production Cloud Deployment Guide (Northflank + Vercel + MongoDB Atlas)
+# ElderConnect – Vercel Unified Full-Stack Deployment Guide (Vercel + MongoDB Atlas)
 
-This guide details the complete production deployment of the **ElderConnect** MERN stack application using:
-- **Frontend**: [Vercel](https://vercel.com/) (Free Tier)
-- **Backend API & WebSockets**: [Northflank](https://northflank.com/) (Free Sandbox Allowance)
-- **Database**: [MongoDB Atlas](https://www.mongodb.com/atlas) (M0 Free Tier)
-- **File & Media Storage**: [Cloudinary](https://cloudinary.com/) (Free Tier)
+This guide details the deployment of **both the React frontend and the Express.js backend** within your existing **Vercel** project:
+- **Unified Website & API URL**: [https://elder-connect-ten.vercel.app/](https://elder-connect-ten.vercel.app/)
+- **Frontend**: Vite React 18 SPA served from `/`
+- **Backend API**: Node.js & Express running on Vercel Serverless Functions (`/api/*`)
+- **Cloud Database**: MongoDB Atlas (`elderconnect.byxdee3.mongodb.net`)
+- **Cost**: 100% Free, No Credit/Debit Card Required
 
 ---
 
-## Architecture Overview
+## 1. Unified Architecture on Vercel
 
 ```
-[ Senior / Family / Caretaker / Driver / Admin ]
-                     │ (HTTPS)
-                     ▼
-         ┌───────────────────────┐
-         │    Vercel Frontend    │  (React 18 + Vite + Tailwind CSS)
-         │  elderconnect.vercel.app│
-         └───────────┬───────────┘
-                     │ REST API (HTTPS) & WebSocket (WSS)
-                     ▼
-         ┌───────────────────────┐
-         │   Northflank Backend  │  (Node.js + Express + Socket.IO)
-         │ elderconnect.northflank.app
-         └───────────┬───────────┘
-                     │ TLS Mongoose Connection
-                     ▼
-         ┌───────────────────────┐
-         │  MongoDB Atlas Cluster│  (Shared M0 Free Sandbox)
-         └───────────────────────┘
+[ Browser / Mobile Device ]
+            │ (HTTPS)
+            ▼
+https://elder-connect-ten.vercel.app/
+            │
+            ├──── React SPA Frontend (Vite + Tailwind CSS)
+            │     - Rewrites: /((?!api/).*) → /index.html
+            │
+            ├──── Express REST API (Vercel Serverless Function)
+            │     - Entrypoint: api/index.js
+            │     - Rewrites: /api/(.*) → /api/index.js
+            │     - Resilient HTTP Polling for SOS & Live Alerts
+            │
+            └──── MongoDB Atlas Cloud Database
+                  - Cluster: elderconnect.byxdee3.mongodb.net
+                  - User: elderconnect_admin
+                  - Connected securely via server-side MONGO_URI
 ```
 
 ---
 
-## 1. Cloud Database – MongoDB Atlas Free Tier
+## 2. MongoDB Atlas Configuration
 
-1. Sign in or create an account at [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Click **Create a Deployment** → Choose the **M0 Free (Shared)** tier.
-3. Choose a provider and region nearest to you (e.g., AWS `ap-south-1` Mumbai or `us-east-1`).
-4. **Database Access**:
-   - Create a database user with username (e.g. `elderconnect_admin`) and a secure password.
-   - Assign the **`readWriteAnyDatabase`** role.
-5. **Network Access**:
-   - Under **Network Access**, add `0.0.0.0/0` (Allow access from anywhere). This allows Northflank's cloud IP addresses to connect seamlessly.
-6. **Connection String**:
-   - Click **Connect** → **Drivers** (Node.js).
-   - Copy the connection URI:
-     ```
-     mongodb+srv://elderconnect_admin:<password>@cluster0.xxxxx.mongodb.net/elderconnect?retryWrites=true&w=majority
-     ```
-   - Replace `<password>` with your database user password.
-
----
-
-## 2. Cloud File Storage – Cloudinary (Persistent Uploads)
-
-Northflank containers have ephemeral file systems. ElderConnect uses Cloudinary for permanent storage of shared chat images, receipts, and profile photos:
-
-1. Sign up for a free account at [Cloudinary](https://cloudinary.com/).
-2. On your Cloudinary Dashboard, copy:
-   - **Cloud Name** (`CLOUDINARY_CLOUD_NAME`)
-   - **API Key** (`CLOUDINARY_API_KEY`)
-   - **API Secret** (`CLOUDINARY_API_SECRET`)
-
-*(If Cloudinary credentials are not configured, the backend automatically falls back to local disk storage).*
-
----
-
-## 3. Backend Deployment – Northflank Free Sandbox
-
-Northflank provides a free **Sandbox Project** allowance with dedicated CPU/memory, native WebSocket support, and automatic HTTPS.
-
-### Step 3.1: Create a Project
-1. Sign in to [Northflank](https://northflank.com/) using your GitHub account (`Paras-Singla`).
-2. Click **Create Project** → Name it `elderconnect` → Choose **Sandbox Project** (Free Tier).
-
-### Step 3.2: Create a Combined Service (Build & Deploy)
-1. In your project, click **Create Service** → Select **Combined Service** (Build from Git & Deploy).
-2. **Service Details**:
-   - **Service Name**: `elderconnect-backend`
-   - **Repository**: Select **`Paras-Singla/ElderConnect`**.
-   - **Branch**: `main`
-3. **Build Configuration**:
-   - **Build Source**: Select **Dockerfile**.
-   - **Context**: `/backend`
-   - **Dockerfile Path**: `/backend/Dockerfile`
-   *(Alternatively, select Buildpack with Node.js and Directory `/backend`).*
-4. **Networking & Ports**:
-   - Click **Add Port**:
-     - **Port Name**: `http-port`
-     - **Internal Port**: `5000`
-     - **Protocol**: `HTTP`
-     - **Public Access**: **Enable** (Checked)
-5. **Health Checks**:
-   - Path: `/api/health`
-   - Port: `5000`
-6. **Environment Variables**:
-   Under **Environment Variables**, add:
-
-   | Key | Value | Purpose |
-   |---|---|---|
-   | `NODE_ENV` | `production` | Production mode |
-   | `PORT` | `5000` | Northflank container port |
-   | `MONGO_URI` | `mongodb+srv://...` | Atlas connection string from Step 1 |
-   | `JWT_SECRET` | *(Random 32+ char string)* | Access token signing secret |
-   | `JWT_EXPIRES_IN` | `7d` | Token expiration |
-   | `REFRESH_TOKEN_SECRET` | *(Random 32+ char string)* | Refresh token secret |
-   | `REFRESH_TOKEN_EXPIRES_IN` | `30d` | Refresh token duration |
-   | `CLIENT_URL` | `http://localhost:5173` *(Update with Vercel URL after Step 4)* | Allowed CORS origin |
-   | `COOKIE_SECURE` | `true` | Requires HTTPS cookies |
-   | `COOKIE_SAME_SITE` | `none` | Cross-site cookie support between Vercel & Northflank |
-   | `CLOUDINARY_CLOUD_NAME` | *(Your Cloudinary Cloud Name)* | Cloudinary upload integration |
-   | `CLOUDINARY_API_KEY` | *(Your Cloudinary API Key)* | Cloudinary credentials |
-   | `CLOUDINARY_API_SECRET` | *(Your Cloudinary API Secret)* | Cloudinary credentials |
-
-7. Click **Create Service**.
-8. Northflank will automatically build the container from `backend/Dockerfile` and start the service.
-9. Under the service's **Networking** tab, copy your public domain:
+1. Log in to [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. Go to **Network Access**:
+   - Ensure an IP entry exists for `0.0.0.0/0` (Allow Access from Anywhere).
+   - *Why this is required*: Vercel Serverless Functions execute on a dynamic pool of cloud compute instances without static IP addresses. Adding `0.0.0.0/0` ensures all Vercel function instances can reach your Atlas database.
+3. Go to **Database Access**:
+   - Update/rotate the password for user `elderconnect_admin`.
+4. Copy your clean connection string:
    ```
-   https://elderconnect-backend--elderconnect.xxxx.northflank.app
+   mongodb+srv://elderconnect_admin:<NEW_PASSWORD>@elderconnect.byxdee3.mongodb.net/elderconnect?retryWrites=true&w=majority
    ```
-10. Test the live health check:
-    ```bash
-    curl https://elderconnect-backend--elderconnect.xxxx.northflank.app/api/health
-    ```
-    Expected output:
-    ```json
-    {
-      "status": "healthy",
-      "environment": "production",
-      "version": "1.0.0",
-      "database": "connected"
-    }
-    ```
+   *(Keep this secure. Do not share or commit this string).*
 
 ---
 
-## 4. Frontend Deployment – Vercel Free Tier
+## 3. Vercel Project Environment Variables
 
-1. Sign in to [Vercel](https://vercel.com/) with GitHub.
-2. Click **Add New...** → **Project**.
-3. Import **`Paras-Singla/ElderConnect`**.
-4. Configure project settings:
-   - **Framework Preset**: `Vite`
-   - **Root Directory**: `./` (Leave as root)
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm install`
-5. **Environment Variables**:
-   Under **Environment Variables**, add:
+Add the following environment variables in your Vercel Project Dashboard:
+**Path:** Vercel Dashboard → Your Project (`elder-connect-ten`) → **Settings** → **Environment Variables**
 
-   | Variable | Value |
-   |---|---|
-   | `VITE_API_URL` | `https://YOUR-NORTHFLANK-URL.northflank.app/api` |
-   | `VITE_API_BASE_URL` | `https://YOUR-NORTHFLANK-URL.northflank.app/api` |
-   | `VITE_SOCKET_URL` | `https://YOUR-NORTHFLANK-URL.northflank.app` |
+| Variable Name | Environment | Value | Purpose |
+|---|---|---|---|
+| `NODE_ENV` | Production, Preview, Development | `production` | Enables production optimizations |
+| `MONGO_URI` | Production, Preview, Development | `mongodb+srv://elderconnect_admin:<NEW_PASSWORD>@elderconnect.byxdee3.mongodb.net/elderconnect?retryWrites=true&w=majority` | Secret Atlas connection string |
+| `JWT_SECRET` | Production, Preview, Development | `ElderConnect_SuperSecret_Enterprise_JWT_Key_2026` | Token signing secret |
+| `JWT_EXPIRES_IN` | Production, Preview, Development | `7d` | Token expiry duration |
+| `REFRESH_TOKEN_SECRET` | Production, Preview, Development | `ElderConnect_Refresh_Secret_Key_2026` | Refresh token signing secret |
+| `REFRESH_TOKEN_EXPIRES_IN` | Production, Preview, Development | `30d` | Refresh duration |
+| `CLIENT_URL` | Production, Preview, Development | `https://elder-connect-ten.vercel.app` | Allowed frontend origin |
+| `VITE_API_URL` | Production, Preview, Development | `/api` | Relative API path on same origin |
 
-   *(Replace with your actual Northflank domain from Step 3).*
-6. Click **Deploy**.
-7. Once deployed, note your live Vercel URL (e.g. `https://elderconnect.vercel.app`).
-8. Return to your Northflank backend service, update `CLIENT_URL` to your Vercel URL (`https://elderconnect.vercel.app`), and restart the service.
+> [!IMPORTANT]
+> `MONGO_URI`, `JWT_SECRET`, and `REFRESH_TOKEN_SECRET` are server-only environment variables and are **never** exposed to client browser bundles.
 
 ---
 
-## 5. Automatic Production Seeding & Admin Accounts
+## 4. How the Unified Serverless Backend Works
 
-When the backend starts up for the first time against your MongoDB Atlas database, it automatically executes:
-- **`bootstrapProductionAdmins()`**: Provisions all 5 project team administrators (Paras Singla, Gurjeevan Singh, Aditya Singla, Kavya Singla, Avreet Kaur).
-- **`seedOperationalData()`**: Seeds the 50 synthetic seniors, 10 caretakers, 5 drivers, 13 published outing activities, and 10 transport trips.
-
-*On all subsequent restarts, the backend detects the existing records and preserves the database without overwriting.*
+1. **Routing (`vercel.json`)**:
+   - Requests matching `/api/*` are directed to `api/index.js`.
+   - Requests to all other routes (`/senior`, `/admin`, `/login`, etc.) are directed to `/index.html` for client-side React Router navigation.
+2. **Database Connection Caching**:
+   - `backend/src/config/db.js` caches the Mongoose connection promise across serverless function warm starts to avoid opening excessive MongoDB connections.
+3. **Automatic Administrator Provisioning**:
+   - On the first function cold-start against your new MongoDB Atlas cluster, `api/index.js` checks if the 5 official administrator accounts exist and provisions any missing accounts.
+4. **Resilient Polling Fallback**:
+   - In serverless environments where long-lived Socket.IO WebSocket connections disconnect when functions spin down, the frontend automatically falls back to lightweight background polling (every 15s) for emergency SOS alerts and notifications.
 
 ---
 
-## 6. End-to-End Verification Checklist
+## 5. Live Website Verification Checklist
 
-- [ ] Backend Health: `GET /api/health` returns `status: "healthy"` and `database: "connected"`.
-- [ ] Admin Login: Sign in with `paras.admin@elderconnect.in` / `Paras@Admin2026!` (mandatory first-login password change opens).
-- [ ] Role Portals: Verify all 5 dashboard URLs (`/admin`, `/senior`, `/family`, `/caretaker`, `/driver`).
-- [ ] Real-time WebSockets: Socket connection is established with Northflank WSS.
-- [ ] Direct Page Refresh: Reload any inner page (e.g. `/senior/activities`) to verify Vercel SPA routing (`vercel.json`).
+Once the environment variables are saved in Vercel and the deployment is live:
+
+- [ ] **Health Endpoint**:
+  ```
+  https://elder-connect-ten.vercel.app/api/health
+  ```
+  Expected JSON:
+  ```json
+  {
+    "status": "healthy",
+    "environment": "production",
+    "version": "1.0.0",
+    "database": "connected"
+  }
+  ```
+- [ ] **Administrator Sign-In**:
+  - Visit `https://elder-connect-ten.vercel.app/login`
+  - Enter email: `paras.admin@elderconnect.in`
+  - Password: `Paras@Admin2026!`
+  - Verify that the **Mandatory Password Update** modal appears to set your private password.
+- [ ] **Role Portals**:
+  - Verify `/senior`, `/family`, `/caretaker`, `/driver`, and `/admin`.
+- [ ] **SPA Direct Refresh**:
+  - Refresh any inner route (e.g. `/senior/activities`) directly in the browser to ensure no 404 errors occur.
