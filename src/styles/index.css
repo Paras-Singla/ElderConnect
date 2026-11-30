@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ec-primary: #285F50;
+    --ec-secondary: #8EAF9D;
+    --ec-bg: #F7F8F5;
+    --ec-surface: #FFFFFF;
+    --ec-accent: #D6A85F;
+    --ec-text: #24332D;
+    --ec-text-muted: #718078;
+    --ec-card: #FFFFFF;
+    --ec-danger: #D94343;
+    --ec-border: #E1E8E4;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #24332D;
+    background-color: #F7F8F5;
+  }
+
+  /* Senior Large-Text Accessibility Mode */
+  html.large-text-mode {
+    font-size: 18px;
+  }
+
+  html.high-contrast-mode {
+    --ec-bg: #FFFFFF;
+    --ec-text: #111815;
+    --ec-border: #111815;
+  }
+
+  html.high-contrast-mode body {
+    background-color: #FFFFFF;
+    color: #111815;
+  }
+
+  html.high-contrast-mode .ec-card {
+    border-color: #24332D !important;
+    border-width: 2px !important;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  }
+
+  /* Accessible focus ring */
+  *:focus-visible {
+    outline: 3px solid #D6A85F;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .ec-card {
+    @apply bg-white rounded-2xl border border-[#E1E8E4] shadow-card transition-all duration-200;
+  }
+
+  .ec-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-semibold text-white shadow-sm transition-all duration-150 hover:bg-primary-dark active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .ec-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-primary/30 bg-white px-5 py-2.5 font-semibold text-primary shadow-sm transition-all duration-150 hover:bg-primary-50 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .ec-btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 font-semibold text-[#24332D] shadow-sm transition-all duration-150 hover:bg-accent-dark hover:text-white active:scale-[0.99];
+  }
+
+  .ec-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-5 py-2.5 font-semibold text-white shadow-sm transition-all duration-150 hover:bg-danger-dark active:scale-[0.99];
+  }
+
+  .ec-input {
+    @apply w-full rounded-xl border border-[#D5DFD9] bg-white px-4 py-2.5 text-ink placeholder:text-ink-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all;
+  }
+
+  .ec-label {
+    @apply block text-sm font-semibold text-ink mb-1.5;
+  }
+
+  /* Larger comfortable sizing inside Senior Dashboard */
+  .senior-shell .ec-btn-primary,
+  .senior-shell .ec-btn-secondary,
+  .senior-shell .ec-btn-danger,
+  .senior-shell .ec-btn-accent {
+    @apply min-h-[50px] text-lg px-6 py-3.5;
+  }
+
+  .senior-shell .ec-input {
+    @apply min-h-[50px] text-lg px-5 py-3;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #EFF4F1;
+}
+::-webkit-scrollbar-thumb {
+  background: #B8CBC2;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #77A99A;
+}

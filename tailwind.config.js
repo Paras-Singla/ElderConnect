@@ -1,0 +1,76 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          DEFAULT: '#285F50',
+          50: '#F2F7F5',
+          100: '#E2EEE9',
+          200: '#C5DDD3',
+          300: '#9EBFB1',
+          400: '#5F8E7D',
+          500: '#285F50',
+          600: '#204E42',
+          700: '#1A3F35',
+          800: '#14312A',
+          900: '#0E241E',
+          light: '#357B68',
+          dark: '#1D493D',
+        },
+        secondary: {
+          DEFAULT: '#8EAF9D',
+          50: '#F5F8F6',
+          100: '#E8EFEA',
+          200: '#D1DFD6',
+          300: '#B4CAC0',
+          400: '#8EAF9D',
+          500: '#719582',
+          light: '#A3C1B1',
+          dark: '#5F806F',
+        },
+        background: '#F7F8F5',
+        surface: '#FFFFFF',
+        accent: {
+          DEFAULT: '#D6A85F',
+          50: '#FBF7F0',
+          100: '#F7EEDC',
+          200: '#EEDCB9',
+          300: '#E4C792',
+          400: '#D6A85F',
+          500: '#C29145',
+          light: '#E2BA77',
+          dark: '#B28135',
+        },
+        ink: {
+          DEFAULT: '#24332D',
+          muted: '#718078',
+          light: '#8FA097',
+          border: '#E1E8E4',
+          subtle: '#EDF2EF',
+        },
+        danger: {
+          DEFAULT: '#D94343',
+          50: '#FDF3F3',
+          100: '#FCE4E4',
+          light: '#E86161',
+          dark: '#B72E2E',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Poppins', 'Inter', 'system-ui', 'sans-serif'],
+      },
+      boxShadow: {
+        soft: '0 4px 20px -2px rgba(37, 53, 47, 0.06)',
+        card: '0 2px 12px -1px rgba(47, 107, 95, 0.08)',
+        elevated: '0 12px 32px -4px rgba(37, 53, 47, 0.12)',
+      },
+    },
+  },
+  plugins: [],
+}

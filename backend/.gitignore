@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and cache
+*.log
+coverage/
+.nyc_output/
+
+# Ephemeral uploads
+uploads/*
+!uploads/.gitkeep
