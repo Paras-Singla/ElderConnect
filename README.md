@@ -6,7 +6,7 @@
 [![Express.js](https://img.shields.io/badge/Express-4.x-black.svg)](https://expressjs.com/)
 [![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas%20Ready-brightgreen.svg)](https://www.mongodb.com/atlas)
 [![Vercel](https://img.shields.io/badge/Frontend-Vercel-black.svg)](https://vercel.com/)
-[![Render](https://img.shields.io/badge/Backend-Render-purple.svg)](https://render.com/)
+[![Northflank](https://img.shields.io/badge/Backend-Northflank-blue.svg)](https://northflank.com/)
 
 **ElderConnect** is a full-stack MERN (MongoDB, Express, React, Node.js) platform designed for NGO-supervised senior citizen engagement, socialization, and assisted mobility. The platform connects five key stakeholders:
 1. **Senior Citizens** – Discover outings, join compatible groups, track medication, and trigger one-tap emergency SOS.
@@ -27,7 +27,7 @@ flowchart TD
         APIClient["Axios Interceptors + Socket.IO Client"]
     end
 
-    subgraph Backend["Express.js Server (Render)"]
+    subgraph Backend["Express.js Server (Northflank)"]
         Security["JWT Auth + Helmet + Rate Limit + CORS"]
         Controllers["16 Domain Controllers"]
         SocketServer["Socket.IO Realtime Engine"]
@@ -52,7 +52,7 @@ flowchart TD
 - **Frontend**: React 18, Vite, React Router DOM v6, Tailwind CSS, Lucide React, Recharts, Framer Motion, Context API, Socket.IO Client, Axios.
 - **Backend**: Node.js (ES Modules), Express.js, JWT, bcryptjs, express-validator, Multer, Socket.IO, Nodemailer, node-cron.
 - **Database**: MongoDB with Mongoose ODM (MongoDB Atlas in production; embedded zero-config fallback in development).
-- **Deployment**: Vercel (Frontend), Render (Backend Web Service), MongoDB Atlas (Cloud Database).
+- **Deployment**: Vercel (Frontend), Northflank (Backend Web Service), MongoDB Atlas (Cloud Database), Cloudinary (Media Storage).
 
 ---
 
@@ -132,14 +132,14 @@ Executes all **30 integration and authorization tests** covering authentication,
 ## ☁️ Cloud Deployment Instructions
 
 Detailed cloud deployment instructions for free-tier providers are provided in the `docs/` directory:
-- [Deployment Guide (Vercel + Render + MongoDB Atlas)](docs/DEPLOYMENT.md)
+- [Deployment Guide (Northflank + Vercel + MongoDB Atlas)](docs/DEPLOYMENT.md)
 - [REST API Endpoint Documentation](docs/API_DOCUMENTATION.md)
 - [Database Schema & Entity Relationship](docs/DATABASE.md)
 
 ### Deployment Quick Summary:
 1. **Database**: Create a free M0 cluster on [MongoDB Atlas](https://www.mongodb.com/atlas), set network access to `0.0.0.0/0`, and copy your `MONGO_URI`.
-2. **Backend**: Create a free Web Service on [Render](https://render.com/), set root directory to `backend`, build command `npm install`, start command `npm start`, and add environment variables (`NODE_ENV=production`, `PORT=10000`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`).
-3. **Frontend**: Import the repository on [Vercel](https://vercel.com/), framework `Vite`, root directory `./`, and set `VITE_API_URL` and `VITE_SOCKET_URL` to your Render backend URL.
+2. **Backend**: Create a free Sandbox Service on [Northflank](https://northflank.com/), build from `backend/Dockerfile`, map public port `5000` (HTTP), and set environment variables (`NODE_ENV=production`, `PORT=5000`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`).
+3. **Frontend**: Import the repository on [Vercel](https://vercel.com/), framework `Vite`, root directory `./`, and set `VITE_API_URL` and `VITE_SOCKET_URL` to your Northflank backend domain.
 
 ---
 

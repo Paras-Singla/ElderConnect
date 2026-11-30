@@ -5,6 +5,7 @@ import { SeniorProfile } from '../models/SeniorProfile.js';
 import { CaretakerProfile } from '../models/CaretakerProfile.js';
 import { DriverProfile } from '../models/DriverProfile.js';
 import { getIO } from '../config/socket.js';
+import { uploadFileToCloud } from '../middleware/uploadMiddleware.js';
 
 // @desc    Get all messages for a group
 // @route   GET /api/messages/group/:groupId
@@ -60,7 +61,7 @@ export const sendMessage = async (req, res, next) => {
 
     let finalImageUrl = imageUrl || null;
     if (req.file) {
-      finalImageUrl = `/uploads/${req.file.filename}`;
+      finalImageUrl = await uploadFileToCloud(req.file, 'elderconnect/chat');
     }
 
     const nowTime = new Date().toLocaleTimeString('en-IN', {
